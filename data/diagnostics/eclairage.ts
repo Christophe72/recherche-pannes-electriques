@@ -236,3 +236,579 @@ export const lampeSimpleScenario: DiagnosticScenario = {
     },
   ],
 };
+
+export const lampesMultiplesScenario: DiagnosticScenario = {
+  id: "lampes-multiples",
+  category: "Éclairage",
+  title: "Plusieurs lampes ne fonctionnent plus",
+  description: "Plusieurs points lumineux d'un même circuit ne fonctionnent plus.",
+  startQuestionId: "lm-q1",
+  questions: [
+    {
+      id: "lm-q1",
+      text: "Le disjoncteur du circuit d'éclairage est-il enclenché ?",
+      why: "Un disjoncteur déclenché explique une absence de tension sur tout un groupe de lampes sans qu'il y ait forcément un défaut de câblage.",
+      answers: [
+        { label: "Non", value: "non", nextQuestionId: "lm-q2" },
+        { label: "Oui", value: "oui", nextQuestionId: "lm-q4" },
+        { label: "Je ne sais pas", value: "inconnu", nextQuestionId: "lm-q2" },
+      ],
+    },
+    {
+      id: "lm-q2",
+      text: "Pouvez-vous réarmer le disjoncteur ?",
+      answers: [
+        { label: "Non, il refuse de rester enclenché", value: "non", resultId: "lm-r-bloque" },
+        { label: "Oui", value: "oui", nextQuestionId: "lm-q3" },
+      ],
+    },
+    {
+      id: "lm-q3",
+      text: "Redéclenche-t-il, même après avoir attendu ?",
+      answers: [
+        { label: "Non, il tient", value: "non", resultId: "lm-r-ponctuel" },
+        { label: "Oui, il redéclenche", value: "oui", resultId: "lm-r-surcharge-circuit" },
+      ],
+    },
+    {
+      id: "lm-q4",
+      text: "Toutes les lampes concernées sont-elles commandées par le même interrupteur ou le même point de commande ?",
+      answers: [
+        { label: "Oui", value: "oui", nextQuestionId: "lm-q5" },
+        { label: "Non", value: "non", resultId: "lm-r-plusieurs-circuits" },
+      ],
+    },
+    {
+      id: "lm-q5",
+      text: "La tension est-elle présente en sortie du disjoncteur du circuit ?",
+      answers: [
+        { label: "Oui", value: "oui", nextQuestionId: "lm-q6" },
+        { label: "Non", value: "non", resultId: "lm-r-defaut-disjoncteur" },
+        { label: "Non vérifié", value: "non-verifie", resultId: "lm-r-non-verifie-sortie" },
+      ],
+    },
+    {
+      id: "lm-q6",
+      text: "La tension est-elle présente à la première lampe (ou au premier point) du groupe concerné ?",
+      answers: [
+        { label: "Oui", value: "oui", nextQuestionId: "lm-q7" },
+        { label: "Non", value: "non", resultId: "lm-r-defaut-cablage-principal" },
+        { label: "Non vérifié", value: "non-verifie", resultId: "lm-r-non-verifie-premiere" },
+      ],
+    },
+    {
+      id: "lm-q7",
+      text: "Le point de commande commun (interrupteur, télérupteur) semble-t-il fonctionner normalement, avec un clic franc ?",
+      answers: [
+        { label: "Oui", value: "oui", resultId: "lm-r-poursuivre-lampe-par-lampe" },
+        { label: "Non", value: "non", resultId: "lm-r-commande-commune-defectueuse" },
+      ],
+    },
+  ],
+  results: [
+    {
+      id: "lm-r-bloque",
+      title: "Disjoncteur bloqué ou défaut franc persistant",
+      description: "Le disjoncteur du circuit d'éclairage refuse de rester enclenché.",
+      probableCauses: [
+        { label: "Défaut franc persistant (court-circuit)", probability: 50 },
+        { label: "Disjoncteur défectueux ou bloqué", probability: 30 },
+        { label: "Défaut grave en amont", probability: 20 },
+      ],
+      checks: ["Ne pas forcer le réarmement", "Faire contrôler l'installation par un professionnel"],
+      recommendation: "N'insistez pas : faites contrôler le circuit et le disjoncteur par un professionnel.",
+      priorityZone: "Disjoncteur et circuit d'éclairage",
+      severity: "high",
+    },
+    {
+      id: "lm-r-ponctuel",
+      title: "Déclenchement ponctuel",
+      description: "Le disjoncteur a pu être réarmé et tient : le déclenchement semble ponctuel.",
+      probableCauses: [{ label: "Déclenchement ponctuel ou surcharge momentanée", probability: 60 }],
+      checks: ["Surveiller un éventuel nouveau déclenchement"],
+      recommendation: "Surveillez le circuit ; s'il redéclenche, reprenez ce diagnostic.",
+      severity: "low",
+    },
+    {
+      id: "lm-r-surcharge-circuit",
+      title: "Surcharge ou défaut de câblage sur le circuit d'éclairage",
+      description: "Le disjoncteur redéclenche malgré le réarmement.",
+      probableCauses: [
+        { label: "Court-circuit ou défaut de câblage", probability: 40 },
+        { label: "Surcharge du circuit d'éclairage", probability: 35 },
+        { label: "Luminaire ou transformateur défectueux", probability: 25 },
+      ],
+      checks: [
+        "Utiliser le diagnostic \"Un disjoncteur déclenche\" pour approfondir selon que le déclenchement est immédiat ou différé",
+        "Ne pas réarmer plusieurs fois de suite en cas de déclenchement immédiat",
+      ],
+      recommendation: "Approfondissez avec le diagnostic \"Un disjoncteur déclenche\" pour isoler la cause précise.",
+      priorityZone: "Circuit d'éclairage",
+      severity: "medium",
+    },
+    {
+      id: "lm-r-plusieurs-circuits",
+      title: "Plusieurs points de commande distincts concernés",
+      description: "Les lampes concernées ne dépendent pas toutes du même point de commande : il s'agit probablement de pannes distinctes plutôt que d'une cause commune.",
+      probableCauses: [],
+      checks: ["Reprendre le diagnostic \"Une lampe ne fonctionne plus\" pour chaque point lumineux concerné"],
+      recommendation: "Traitez chaque point lumineux individuellement avec le diagnostic \"Une lampe ne fonctionne plus\".",
+      severity: "info",
+    },
+    {
+      id: "lm-r-defaut-disjoncteur",
+      title: "Défaut sur le disjoncteur ou son raccordement",
+      description: "Le disjoncteur est enclenché mais aucune tension n'est présente en sortie.",
+      probableCauses: [
+        { label: "Contacts du disjoncteur usés", probability: 50 },
+        { label: "Connexion en amont du disjoncteur desserrée", probability: 50 },
+      ],
+      checks: ["Faire contrôler le disjoncteur et son raccordement par un professionnel"],
+      recommendation: "Le défaut se situe au niveau du disjoncteur ou de son raccordement : faites appel à un professionnel.",
+      priorityZone: "Disjoncteur",
+      severity: "medium",
+    },
+    {
+      id: "lm-r-non-verifie-sortie",
+      title: "Mesure en sortie de disjoncteur nécessaire",
+      description: "L'état de la tension en sortie du disjoncteur n'a pas été vérifié.",
+      probableCauses: [],
+      checks: ["Mesurer la tension en sortie du disjoncteur avec un appareil adapté"],
+      recommendation: "Reprenez le diagnostic une fois cette mesure effectuée.",
+      severity: "info",
+    },
+    {
+      id: "lm-r-defaut-cablage-principal",
+      title: "Défaut de câblage entre le disjoncteur et le groupe de lampes",
+      description: "La tension est présente en sortie de disjoncteur mais absente dès la première lampe du groupe.",
+      probableCauses: [
+        { label: "Conducteur coupé", probability: 40 },
+        { label: "Connexion desserrée au premier point", probability: 35 },
+        { label: "Borne du disjoncteur mal serrée", probability: 25 },
+      ],
+      checks: [
+        "Couper le disjoncteur avant toute intervention",
+        "Contrôler le câblage entre la sortie du disjoncteur et la première lampe",
+      ],
+      recommendation: "Recherchez le défaut entre la sortie du disjoncteur et le premier point du groupe.",
+      priorityZone: "Câblage entre le disjoncteur et le groupe de lampes",
+      severity: "medium",
+    },
+    {
+      id: "lm-r-non-verifie-premiere",
+      title: "Mesure sur la première lampe nécessaire",
+      description: "L'état de la tension sur la première lampe du groupe n'a pas été vérifié.",
+      probableCauses: [],
+      checks: ["Mesurer la tension à la première lampe du groupe concerné"],
+      recommendation: "Reprenez le diagnostic une fois cette mesure effectuée.",
+      severity: "info",
+    },
+    {
+      id: "lm-r-poursuivre-lampe-par-lampe",
+      title: "Défaut situé plus en aval sur le groupe",
+      description: "La commande commune fonctionne normalement et la première lampe est alimentée.",
+      probableCauses: [],
+      checks: ["Contrôler chaque lampe successivement de l'amont vers l'aval pour localiser celle à partir de laquelle la tension n'est plus présente"],
+      recommendation: "Poursuivez la méthode de contrôle progressif lampe par lampe pour isoler le point de rupture.",
+      priorityZone: "Au-delà de la première lampe du groupe",
+      severity: "info",
+    },
+    {
+      id: "lm-r-commande-commune-defectueuse",
+      title: "Point de commande commun défectueux",
+      description: "L'interrupteur ou le télérupteur commun ne fonctionne pas normalement.",
+      probableCauses: [
+        { label: "Interrupteur ou télérupteur défectueux", probability: 55 },
+        { label: "Mauvais câblage du point de commande", probability: 25 },
+        { label: "Alimentation de la commande absente", probability: 20 },
+      ],
+      checks: [
+        "Couper le disjoncteur avant toute intervention",
+        "Contrôler le point de commande commun (interrupteur ou télérupteur) hors tension",
+      ],
+      recommendation: "Contrôlez et remplacez si nécessaire le point de commande commun à ce groupe de lampes.",
+      priorityZone: "Interrupteur ou télérupteur commun",
+      severity: "medium",
+    },
+  ],
+};
+
+export const eclairageClignoteScenario: DiagnosticScenario = {
+  id: "eclairage-clignote",
+  category: "Éclairage",
+  title: "L'éclairage clignote",
+  description: "Un ou plusieurs points lumineux clignotent.",
+  startQuestionId: "ec-q1",
+  questions: [
+    {
+      id: "ec-q1",
+      text: "Le clignotement concerne-t-il une seule lampe ou plusieurs ?",
+      why: "Un clignotement isolé oriente vers la source lumineuse ou son point de commande, tandis qu'un clignotement sur plusieurs lampes oriente plutôt vers l'alimentation du circuit.",
+      answers: [
+        { label: "Une seule lampe", value: "une", nextQuestionId: "ec-q2" },
+        { label: "Plusieurs lampes", value: "plusieurs", nextQuestionId: "ec-q5" },
+      ],
+    },
+    {
+      id: "ec-q2",
+      text: "S'agit-il d'une ampoule LED ou basse consommation ?",
+      answers: [
+        { label: "Oui", value: "oui", resultId: "ec-r-led-incompatible" },
+        { label: "Non", value: "non", nextQuestionId: "ec-q3" },
+      ],
+    },
+    {
+      id: "ec-q3",
+      text: "Le clignotement est-il régulier, avec un rythme constant ?",
+      answers: [
+        { label: "Oui, rythme régulier", value: "oui", resultId: "ec-r-commande-programmee" },
+        { label: "Non, irrégulier", value: "non", nextQuestionId: "ec-q4" },
+      ],
+    },
+    {
+      id: "ec-q4",
+      text: "Le clignotement varie-t-il si vous touchez ou bougez légèrement l'interrupteur ou l'ampoule dans la douille ?",
+      answers: [
+        { label: "Oui", value: "oui", resultId: "ec-r-faux-contact" },
+        { label: "Non", value: "non", resultId: "ec-r-source-fin-de-vie" },
+      ],
+    },
+    {
+      id: "ec-q5",
+      text: "Le clignotement survient-il en même temps que la mise en marche d'un appareil de forte puissance (chauffage, moteur, plaque de cuisson...) ?",
+      answers: [
+        { label: "Oui", value: "oui", resultId: "ec-r-chute-tension-appareil" },
+        { label: "Non", value: "non", nextQuestionId: "ec-q6" },
+      ],
+    },
+    {
+      id: "ec-q6",
+      text: "Le clignotement touche-t-il l'ensemble de l'installation, y compris les prises ou d'autres appareils ?",
+      answers: [
+        { label: "Oui", value: "oui", resultId: "ec-r-defaut-alimentation-generale" },
+        { label: "Non", value: "non", resultId: "ec-r-connexion-commune-circuit" },
+      ],
+    },
+  ],
+  results: [
+    {
+      id: "ec-r-led-incompatible",
+      title: "Incompatibilité de la source LED avec l'installation",
+      description: "Le clignotement d'une source LED provient souvent d'une incompatibilité avec un variateur ou d'un driver défaillant.",
+      probableCauses: [
+        { label: "Variateur non compatible avec la source LED", probability: 45 },
+        { label: "Driver LED défaillant", probability: 35 },
+        { label: "Charge trop faible pour le variateur", probability: 20 },
+      ],
+      checks: [
+        "Vérifier la compatibilité de l'ampoule avec le variateur si présent",
+        "Tester avec une autre source LED compatible",
+      ],
+      recommendation: "Remplacez la source par un modèle compatible ou faites contrôler le variateur associé.",
+      severity: "low",
+    },
+    {
+      id: "ec-r-commande-programmee",
+      title: "Clignotement lié à une commande programmée",
+      description: "Un clignotement régulier évoque une minuterie, un télérupteur ou un dimmer mal réglé plutôt qu'un défaut.",
+      probableCauses: [
+        { label: "Minuterie ou télérupteur mal réglé", probability: 55 },
+        { label: "Dimmer mal réglé ou incompatible", probability: 45 },
+      ],
+      checks: ["Vérifier les réglages de la minuterie, du télérupteur ou du variateur associé"],
+      recommendation: "Contrôlez et ajustez les réglages du dispositif de commande associé à ce point lumineux.",
+      severity: "info",
+    },
+    {
+      id: "ec-r-faux-contact",
+      title: "Faux contact au niveau de la douille ou de l'interrupteur",
+      description: "Le clignotement varie lorsque vous touchez l'interrupteur ou l'ampoule : un faux contact est probable.",
+      probableCauses: [
+        { label: "Douille desserrée ou oxydée", probability: 45 },
+        { label: "Interrupteur défectueux", probability: 35 },
+        { label: "Connexion desserrée", probability: 20 },
+      ],
+      checks: [
+        "Couper le disjoncteur avant toute intervention",
+        "Contrôler et resserrer la douille et les connexions",
+        "Contrôler l'interrupteur hors tension",
+      ],
+      recommendation: "Contrôlez la douille, l'ampoule et l'interrupteur hors tension pour localiser le faux contact.",
+      priorityZone: "Douille et interrupteur",
+      severity: "medium",
+    },
+    {
+      id: "ec-r-source-fin-de-vie",
+      title: "Source lumineuse en fin de vie",
+      description: "Le clignotement ne varie pas avec un léger contact : la source lumineuse elle-même est probablement en cause.",
+      probableCauses: [{ label: "Source lumineuse en fin de vie", probability: 75 }, { label: "Source incompatible", probability: 25 }],
+      checks: ["Remplacer la source lumineuse par une neuve ou testée en état de marche"],
+      recommendation: "Remplacez la source lumineuse.",
+      severity: "low",
+    },
+    {
+      id: "ec-r-chute-tension-appareil",
+      title: "Chute de tension liée à un appareil de forte puissance",
+      description: "Le clignotement coïncide avec la mise en marche d'un appareil de forte puissance.",
+      probableCauses: [
+        { label: "Appel de courant important au démarrage de l'appareil", probability: 55 },
+        { label: "Connexion faible sur le circuit d'alimentation générale", probability: 45 },
+      ],
+      checks: [
+        "Vérifier le dimensionnement du circuit alimentant l'appareil en question",
+        "Faire contrôler le raccordement général si le phénomène est marqué",
+      ],
+      recommendation: "Faites contrôler le dimensionnement du circuit de l'appareil et le raccordement général si nécessaire.",
+      severity: "medium",
+    },
+    {
+      id: "ec-r-defaut-alimentation-generale",
+      title: "Défaut d'alimentation générale ou de connexion au tableau",
+      description: "Le clignotement touche toute l'installation, y compris les prises : une connexion générale desserrée est probable.",
+      probableCauses: [
+        { label: "Connexion desserrée au tableau ou au raccordement général", probability: 50 },
+        { label: "Neutre mal connecté en amont", probability: 30 },
+        { label: "Défaut du réseau de distribution", probability: 20 },
+      ],
+      checks: ["Ne pas intervenir sur le raccordement principal soi-même", "Faire contrôler l'installation en urgence par un professionnel"],
+      recommendation: "Faites contrôler le raccordement général et le neutre par un professionnel : ce type de défaut peut endommager les appareils.",
+      priorityZone: "Raccordement général et tableau",
+      severity: "high",
+    },
+    {
+      id: "ec-r-connexion-commune-circuit",
+      title: "Connexion commune du circuit d'éclairage desserrée",
+      description: "Le clignotement touche plusieurs lampes du circuit d'éclairage sans affecter le reste de l'installation.",
+      probableCauses: [
+        { label: "Connexion desserrée sur le circuit d'éclairage", probability: 55 },
+        { label: "Borne commune mal serrée", probability: 45 },
+      ],
+      checks: ["Couper le disjoncteur avant toute intervention", "Contrôler les connexions communes du circuit d'éclairage"],
+      recommendation: "Contrôlez les connexions communes du circuit d'éclairage, en particulier au départ du tableau.",
+      priorityZone: "Circuit d'éclairage",
+      severity: "medium",
+    },
+  ],
+};
+
+export const interrupteurSimpleScenario: DiagnosticScenario = {
+  id: "interrupteur-simple",
+  category: "Éclairage",
+  title: "Un interrupteur ne commande plus la lampe",
+  description: "Un interrupteur ne commande plus le point lumineux associé.",
+  startQuestionId: "is-q1",
+  questions: [
+    {
+      id: "is-q1",
+      text: "La source lumineuse et son alimentation ont-elles déjà été contrôlées et écartées (voir le diagnostic \"Une lampe ne fonctionne plus\") ?",
+      why: "Il est plus rapide d'écarter d'abord la lampe elle-même avant de rechercher un défaut sur l'interrupteur.",
+      answers: [
+        { label: "Non, pas encore vérifié", value: "non", resultId: "is-r-verifier-lampe-dabord" },
+        { label: "Oui", value: "oui", nextQuestionId: "is-q2" },
+      ],
+    },
+    {
+      id: "is-q2",
+      text: "Quand vous actionnez l'interrupteur, sentez-vous un clic franc ?",
+      answers: [
+        { label: "Oui", value: "oui", nextQuestionId: "is-q3" },
+        { label: "Non", value: "non", resultId: "is-r-mecanisme-casse" },
+      ],
+    },
+    {
+      id: "is-q3",
+      text: "Y a-t-il plusieurs interrupteurs commandant ce même point lumineux (montage va-et-vient ou télérupteur) ?",
+      answers: [
+        { label: "Oui", value: "oui", nextQuestionId: "is-q4" },
+        { label: "Non, un seul interrupteur", value: "non", nextQuestionId: "is-q5" },
+      ],
+    },
+    {
+      id: "is-q4",
+      text: "Le point lumineux fonctionne-t-il normalement depuis l'autre interrupteur (ou l'autre point de commande) ?",
+      answers: [
+        { label: "Oui", value: "oui", resultId: "is-r-cet-interrupteur-defectueux" },
+        { label: "Non, ne fonctionne depuis aucun", value: "non", resultId: "is-r-defaut-commande-commune" },
+      ],
+    },
+    {
+      id: "is-q5",
+      text: "La tension est-elle présente sur les bornes de l'interrupteur, en position fermée ?",
+      answers: [
+        { label: "Oui", value: "oui", resultId: "is-r-interrupteur-defectueux" },
+        { label: "Non", value: "non", resultId: "is-r-defaut-alimentation-interrupteur" },
+      ],
+    },
+  ],
+  results: [
+    {
+      id: "is-r-verifier-lampe-dabord",
+      title: "Contrôle de la source lumineuse à réaliser d'abord",
+      description: "Avant de rechercher un défaut sur l'interrupteur, écartez une cause plus simple liée à la lampe elle-même.",
+      probableCauses: [],
+      checks: ["Utiliser le diagnostic \"Une lampe ne fonctionne plus\" pour écarter la source lumineuse et son alimentation"],
+      recommendation: "Commencez par le diagnostic \"Une lampe ne fonctionne plus\", puis reprenez celui-ci si l'interrupteur reste suspect.",
+      severity: "info",
+    },
+    {
+      id: "is-r-mecanisme-casse",
+      title: "Mécanisme de l'interrupteur cassé",
+      description: "Aucun clic franc n'est perceptible en actionnant l'interrupteur.",
+      probableCauses: [{ label: "Mécanisme interne cassé", probability: 80 }, { label: "Interrupteur mal fixé", probability: 20 }],
+      checks: ["Couper le disjoncteur avant toute intervention", "Remplacer l'interrupteur"],
+      recommendation: "Remplacez l'interrupteur après mise hors tension du circuit.",
+      priorityZone: "Interrupteur",
+      severity: "medium",
+    },
+    {
+      id: "is-r-cet-interrupteur-defectueux",
+      title: "Cet interrupteur est défectueux ou mal câblé",
+      description: "Le point lumineux fonctionne depuis l'autre point de commande, mais pas depuis celui-ci.",
+      probableCauses: [
+        { label: "Contact usé sur cet interrupteur", probability: 50 },
+        { label: "Mauvais câblage du fil navette sur cet interrupteur", probability: 50 },
+      ],
+      checks: ["Couper le disjoncteur avant toute intervention", "Contrôler le câblage et les contacts de cet interrupteur"],
+      recommendation: "Contrôlez et corrigez le câblage ou remplacez cet interrupteur.",
+      priorityZone: "Interrupteur concerné",
+      severity: "medium",
+    },
+    {
+      id: "is-r-defaut-commande-commune",
+      title: "Défaut sur le circuit de commande commun",
+      description: "Le point lumineux ne fonctionne depuis aucun des points de commande.",
+      probableCauses: [
+        { label: "Fil navette coupé ou déconnecté", probability: 45 },
+        { label: "Télérupteur défectueux si le montage en comporte un", probability: 30 },
+        { label: "Alimentation du circuit de commande absente", probability: 25 },
+      ],
+      checks: ["Couper le disjoncteur avant toute intervention", "Contrôler le câblage de commande entre les deux points"],
+      recommendation: "Contrôlez le câblage de commande commun (fils navette) entre les deux points d'interrupteur.",
+      priorityZone: "Câblage de commande entre les interrupteurs",
+      severity: "medium",
+    },
+    {
+      id: "is-r-interrupteur-defectueux",
+      title: "Interrupteur défectueux",
+      description: "La tension est présente sur l'interrupteur mais celui-ci ne commande pas la lampe.",
+      probableCauses: [{ label: "Contact usé", probability: 60 }, { label: "Mécanisme interne défectueux", probability: 40 }],
+      checks: ["Couper le disjoncteur avant toute intervention", "Remplacer l'interrupteur"],
+      recommendation: "Remplacez l'interrupteur après mise hors tension du circuit.",
+      priorityZone: "Interrupteur",
+      severity: "medium",
+    },
+    {
+      id: "is-r-defaut-alimentation-interrupteur",
+      title: "Défaut d'alimentation de l'interrupteur",
+      description: "Aucune tension n'est présente sur l'interrupteur lui-même.",
+      probableCauses: [
+        { label: "Câblage en amont de l'interrupteur coupé ou desserré", probability: 55 },
+        { label: "Disjoncteur du circuit déclenché", probability: 45 },
+      ],
+      checks: ["Vérifier le disjoncteur du circuit d'éclairage", "Contrôler le câblage en amont de l'interrupteur hors tension"],
+      recommendation: "Recherchez le défaut d'alimentation en amont de l'interrupteur.",
+      priorityZone: "Câblage en amont de l'interrupteur",
+      severity: "medium",
+    },
+  ],
+};
+
+export const telerupteurSimpleScenario: DiagnosticScenario = {
+  id: "telerupteur-simple",
+  category: "Éclairage",
+  title: "Un télérupteur ne fonctionne plus",
+  description: "Un télérupteur commandant un ou plusieurs points lumineux ne fonctionne plus normalement.",
+  startQuestionId: "tr-q1",
+  questions: [
+    {
+      id: "tr-q1",
+      text: "En actionnant un bouton poussoir, entendez-vous le clic mécanique du télérupteur ?",
+      why: "L'absence de clic oriente vers la commande du télérupteur (bobine, boutons poussoirs), tandis qu'un clic sans allumage oriente vers le contact de puissance.",
+      answers: [
+        { label: "Non, aucun clic", value: "non", nextQuestionId: "tr-q2" },
+        { label: "Oui, le clic est audible", value: "oui", nextQuestionId: "tr-q3" },
+      ],
+    },
+    {
+      id: "tr-q2",
+      text: "La tension de commande est-elle présente sur la bobine du télérupteur ?",
+      answers: [
+        { label: "Oui", value: "oui", resultId: "tr-r-bobine-hs" },
+        { label: "Non", value: "non", resultId: "tr-r-defaut-alimentation-commande" },
+      ],
+    },
+    {
+      id: "tr-q3",
+      text: "Après le clic, que se passe-t-il ?",
+      answers: [
+        { label: "La lampe ne s'allume pas", value: "non", resultId: "tr-r-contact-puissance-defectueux" },
+        { label: "La lampe s'allume puis s'éteint seule après un moment", value: "sextinct", resultId: "tr-r-minuterie-associee" },
+        { label: "Le fonctionnement est incohérent (s'allume/s'éteint de façon imprévisible)", value: "incoherent", resultId: "tr-r-poussoir-colle" },
+      ],
+    },
+  ],
+  results: [
+    {
+      id: "tr-r-bobine-hs",
+      title: "Bobine du télérupteur hors service",
+      description: "La tension de commande est présente mais aucun clic ne se produit : la bobine est probablement en cause.",
+      probableCauses: [{ label: "Bobine du télérupteur grillée", probability: 80 }, { label: "Mécanisme interne bloqué", probability: 20 }],
+      checks: ["Couper le disjoncteur avant toute intervention", "Remplacer le télérupteur"],
+      recommendation: "Remplacez le télérupteur après mise hors tension du circuit.",
+      priorityZone: "Télérupteur",
+      severity: "medium",
+    },
+    {
+      id: "tr-r-defaut-alimentation-commande",
+      title: "Défaut d'alimentation du circuit de commande",
+      description: "Aucune tension de commande n'atteint la bobine du télérupteur.",
+      probableCauses: [
+        { label: "Bouton poussoir défectueux ou mal câblé", probability: 40 },
+        { label: "Câblage du circuit de commande coupé", probability: 35 },
+        { label: "Disjoncteur alimentant le circuit de commande déclenché", probability: 25 },
+      ],
+      checks: [
+        "Vérifier le disjoncteur alimentant le circuit de commande",
+        "Contrôler les boutons poussoirs et leur câblage hors tension",
+      ],
+      recommendation: "Contrôlez l'alimentation du circuit de commande et l'état des boutons poussoirs.",
+      priorityZone: "Circuit de commande du télérupteur",
+      severity: "medium",
+    },
+    {
+      id: "tr-r-contact-puissance-defectueux",
+      title: "Contact de puissance du télérupteur défectueux",
+      description: "Le télérupteur clique normalement mais la lampe ne s'allume pas.",
+      probableCauses: [
+        { label: "Contact de puissance usé ou soudé ouvert", probability: 65 },
+        { label: "Télérupteur défectueux", probability: 35 },
+      ],
+      checks: ["Couper le disjoncteur avant toute intervention", "Contrôler le contact de puissance ou remplacer le télérupteur"],
+      recommendation: "Remplacez le télérupteur après mise hors tension du circuit.",
+      priorityZone: "Télérupteur",
+      severity: "medium",
+    },
+    {
+      id: "tr-r-minuterie-associee",
+      title: "Fonction minuterie associée au télérupteur",
+      description: "La lampe s'allume puis s'éteint seule après un moment.",
+      probableCauses: [{ label: "Fonction minuterie activée ou mal réglée", probability: 90 }],
+      checks: ["Vérifier les réglages de la fonction minuterie du télérupteur, si celui-ci en dispose"],
+      recommendation: "Ajustez ou désactivez la fonction minuterie du télérupteur selon l'usage souhaité.",
+      severity: "info",
+    },
+    {
+      id: "tr-r-poussoir-colle",
+      title: "Bouton poussoir resté collé ou sollicitations multiples",
+      description: "Le fonctionnement est incohérent, avec des allumages ou extinctions imprévisibles.",
+      probableCauses: [
+        { label: "Un bouton poussoir reste collé en position fermée", probability: 55 },
+        { label: "Plusieurs points de commande sollicités simultanément", probability: 45 },
+      ],
+      checks: ["Couper le disjoncteur avant toute intervention", "Contrôler chaque bouton poussoir du circuit"],
+      recommendation: "Contrôlez chaque bouton poussoir du circuit pour identifier celui qui reste collé.",
+      priorityZone: "Boutons poussoirs du circuit",
+      severity: "medium",
+    },
+  ],
+};

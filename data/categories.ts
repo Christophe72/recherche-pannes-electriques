@@ -15,11 +15,11 @@ export const categories: DiagnosticCategory[] = [
     title: "Éclairage",
     symptoms: [
       { label: "Une lampe ne fonctionne plus", scenarioId: "lampe-simple" },
-      { label: "Plusieurs lampes ne fonctionnent plus" },
-      { label: "L'éclairage clignote" },
+      { label: "Plusieurs lampes ne fonctionnent plus", scenarioId: "lampes-multiples" },
+      { label: "L'éclairage clignote", scenarioId: "eclairage-clignote" },
       { label: "Le disjoncteur éclairage déclenche", scenarioId: "disjoncteur-declenche" },
-      { label: "Un interrupteur ne commande plus la lampe" },
-      { label: "Un télérupteur ne fonctionne plus" },
+      { label: "Un interrupteur ne commande plus la lampe", scenarioId: "interrupteur-simple" },
+      { label: "Un télérupteur ne fonctionne plus", scenarioId: "telerupteur-simple" },
     ],
   },
   {
@@ -28,9 +28,9 @@ export const categories: DiagnosticCategory[] = [
     symptoms: [
       { label: "Une prise ne fonctionne plus", scenarioId: "prise-simple" },
       { label: "Plusieurs prises ne fonctionnent plus", scenarioId: "prises-multiples" },
-      { label: "Une prise fonctionne par intermittence" },
+      { label: "Une prise fonctionne par intermittence", scenarioId: "prise-intermittente" },
       { label: "Le disjoncteur du circuit prises déclenche", scenarioId: "disjoncteur-declenche" },
-      { label: "Présence de tension anormale" },
+      { label: "Présence de tension anormale", scenarioId: "tension-anormale" },
     ],
   },
   {
@@ -39,9 +39,9 @@ export const categories: DiagnosticCategory[] = [
     symptoms: [
       { label: "Un disjoncteur déclenche", scenarioId: "disjoncteur-declenche" },
       { label: "Le différentiel déclenche", scenarioId: "differentiel-declenche" },
-      { label: "Impossible de réarmer un disjoncteur" },
-      { label: "Coupure complète de l'installation" },
-      { label: "Un circuit n'est plus alimenté" },
+      { label: "Impossible de réarmer un disjoncteur", scenarioId: "disjoncteur-declenche" },
+      { label: "Coupure complète de l'installation", scenarioId: "coupure-generale" },
+      { label: "Un circuit n'est plus alimenté", scenarioId: "circuit-non-alimente" },
     ],
   },
   {
@@ -50,18 +50,18 @@ export const categories: DiagnosticCategory[] = [
     symptoms: [
       { label: "Un appareil fait déclencher le disjoncteur", scenarioId: "disjoncteur-declenche" },
       { label: "Un appareil fait déclencher le différentiel", scenarioId: "differentiel-declenche" },
-      { label: "Un appareil n'est plus alimenté" },
+      { label: "Un appareil n'est plus alimenté", scenarioId: "appareil-non-alimente" },
     ],
   },
   {
     id: "autres",
     title: "Autres",
     symptoms: [
-      { label: "Panne intermittente" },
-      { label: "Odeur de brûlé" },
-      { label: "Échauffement" },
-      { label: "Bruit inhabituel" },
-      { label: "Tension instable" },
+      { label: "Panne intermittente", scenarioId: "panne-intermittente" },
+      { label: "Odeur de brûlé", scenarioId: "odeur-brule" },
+      { label: "Échauffement", scenarioId: "echauffement" },
+      { label: "Bruit inhabituel", scenarioId: "bruit-inhabituel" },
+      { label: "Tension instable", scenarioId: "tension-instable" },
     ],
   },
 ];

@@ -484,3 +484,208 @@ export const prisesMultiplesScenario: DiagnosticScenario = {
     },
   ],
 };
+
+export const priseIntermittenteScenario: DiagnosticScenario = {
+  id: "prise-intermittente",
+  category: "Prises",
+  title: "Une prise fonctionne par intermittence",
+  description: "Une prise fonctionne de façon intermittente, avec des coupures ou des reprises inexpliquées.",
+  startQuestionId: "pi-q1",
+  questions: [
+    {
+      id: "pi-q1",
+      text: "Le problème apparaît-il si vous bougez la fiche ou le câble de l'appareil branché ?",
+      why: "Cela permet de savoir si le défaut vient de l'appareil et de son câble, ou de la prise murale elle-même.",
+      answers: [
+        { label: "Oui", value: "oui", resultId: "pi-r-fiche-appareil" },
+        { label: "Non", value: "non", nextQuestionId: "pi-q2" },
+      ],
+    },
+    {
+      id: "pi-q2",
+      text: "Le problème apparaît-il si vous bougez ou appuyez légèrement sur la prise murale elle-même ?",
+      answers: [
+        { label: "Oui", value: "oui", resultId: "pi-r-connexion-desserree" },
+        { label: "Non", value: "non", nextQuestionId: "pi-q3" },
+      ],
+    },
+    {
+      id: "pi-q3",
+      text: "Le phénomène est-il lié à la chaleur, par exemple après un certain temps de fonctionnement ou lorsque l'appareil branché chauffe ?",
+      answers: [
+        { label: "Oui", value: "oui", resultId: "pi-r-echauffement-contact" },
+        { label: "Non", value: "non", nextQuestionId: "pi-q4" },
+      ],
+    },
+    {
+      id: "pi-q4",
+      text: "Le problème touche-t-il aussi d'autres prises du même circuit, en même temps ?",
+      answers: [
+        { label: "Oui", value: "oui", resultId: "pi-r-connexion-commune" },
+        { label: "Non", value: "non", resultId: "pi-r-prise-a-remplacer" },
+      ],
+    },
+  ],
+  results: [
+    {
+      id: "pi-r-fiche-appareil",
+      title: "Défaut sur la fiche ou le câble de l'appareil branché",
+      description: "Le problème apparaît en bougeant la fiche ou le câble de l'appareil : la prise murale n'est probablement pas en cause.",
+      probableCauses: [
+        { label: "Fiche mal insérée ou endommagée", probability: 50 },
+        { label: "Câble d'alimentation de l'appareil endommagé", probability: 50 },
+      ],
+      checks: ["Contrôler visuellement la fiche et le câble de l'appareil", "Tester l'appareil sur une autre prise fiable"],
+      recommendation: "Contrôlez ou remplacez la fiche ou le câble de l'appareil concerné.",
+      priorityZone: "Appareil et son câble d'alimentation",
+      severity: "low",
+    },
+    {
+      id: "pi-r-connexion-desserree",
+      title: "Connexion desserrée dans la prise",
+      description: "Le problème apparaît en sollicitant légèrement la prise murale : un faux contact interne est probable.",
+      probableCauses: [
+        { label: "Borne de raccordement desserrée dans la prise", probability: 55 },
+        { label: "Contact interne usé", probability: 45 },
+      ],
+      checks: ["Couper le disjoncteur avant toute intervention", "Contrôler et resserrer les connexions internes de la prise"],
+      recommendation: "Contrôlez et resserrez les connexions de la prise après mise hors tension, ou remplacez-la si nécessaire.",
+      priorityZone: "La prise elle-même",
+      severity: "medium",
+    },
+    {
+      id: "pi-r-echauffement-contact",
+      title: "Échauffement d'un mauvais contact",
+      description: "Le phénomène est lié à la chaleur : un contact de mauvaise qualité peut s'échauffer et se dilater, provoquant une coupure.",
+      probableCauses: [
+        { label: "Connexion desserrée s'échauffant sous charge", probability: 60 },
+        { label: "Prise sous-dimensionnée pour la puissance de l'appareil branché", probability: 40 },
+      ],
+      checks: [
+        "Couper le disjoncteur avant toute intervention",
+        "Contrôler l'absence de traces de chaleur ou de noircissement sur la prise",
+        "Contrôler la puissance de l'appareil branché par rapport à la prise",
+      ],
+      recommendation: "Ne réutilisez pas cette prise avant contrôle : un échauffement de contact est un point de vigilance à traiter rapidement.",
+      priorityZone: "La prise elle-même",
+      severity: "high",
+    },
+    {
+      id: "pi-r-connexion-commune",
+      title: "Connexion commune en amont en cause",
+      description: "Plusieurs prises du même circuit sont affectées en même temps par le phénomène.",
+      probableCauses: [
+        { label: "Connexion desserrée dans une boîte de dérivation commune", probability: 60 },
+        { label: "Borne commune mal serrée au tableau", probability: 40 },
+      ],
+      checks: ["Couper le disjoncteur avant toute intervention", "Contrôler les boîtes de dérivation communes à ces prises"],
+      recommendation: "Recherchez une connexion desserrée en amont, commune aux prises concernées.",
+      priorityZone: "Câblage commun du circuit",
+      severity: "medium",
+    },
+    {
+      id: "pi-r-prise-a-remplacer",
+      title: "Prise à remplacer par précaution",
+      description: "Aucune cause évidente n'a été identifiée par les contrôles simples effectués.",
+      probableCauses: [
+        { label: "Contact interne usé de façon non détectable manuellement", probability: 60 },
+        { label: "Mécanisme de la prise fatigué", probability: 40 },
+      ],
+      checks: ["Couper le disjoncteur avant toute intervention", "Remplacer la prise par précaution"],
+      recommendation: "Remplacez la prise après mise hors tension du circuit, même en l'absence de cause visible.",
+      priorityZone: "La prise elle-même",
+      severity: "medium",
+    },
+  ],
+};
+
+export const tensionAnormaleScenario: DiagnosticScenario = {
+  id: "tension-anormale",
+  category: "Prises",
+  title: "Présence de tension anormale",
+  description: "Une tension anormale est mesurée sur une prise ou un point de l'installation.",
+  startQuestionId: "ta-q1",
+  questions: [
+    {
+      id: "ta-q1",
+      text: "S'agit-il d'une tension présente à un endroit où elle ne devrait pas l'être (par exemple sur un conducteur censé être hors tension, ou sur la terre), ou d'une tension trop haute ou trop basse par rapport à la normale (environ 230V) ?",
+      why: "Ces deux situations ont des causes très différentes : l'une évoque un défaut d'isolement, l'autre un problème de distribution ou de connexion générale.",
+      answers: [
+        { label: "Tension présente à un endroit inattendu", value: "inattendue", nextQuestionId: "ta-q2" },
+        { label: "Tension trop haute ou trop basse", value: "hors-plage", nextQuestionId: "ta-q3" },
+      ],
+    },
+    {
+      id: "ta-q2",
+      text: "Cette tension mesurée est-elle faible et instable (quelques volts), plutôt que proche de 230V ?",
+      answers: [
+        { label: "Oui, faible et instable", value: "oui", resultId: "ta-r-tension-induite" },
+        { label: "Non, proche de 230V", value: "non", resultId: "ta-r-defaut-isolement" },
+      ],
+    },
+    {
+      id: "ta-q3",
+      text: "La tension anormale touche-t-elle toute l'installation ou seulement une partie (un circuit, une pièce) ?",
+      answers: [
+        { label: "Toute l'installation", value: "toute", resultId: "ta-r-defaut-reseau-neutre" },
+        { label: "Seulement une partie", value: "partie", resultId: "ta-r-connexion-locale" },
+      ],
+    },
+  ],
+  results: [
+    {
+      id: "ta-r-tension-induite",
+      title: "Tension induite ou de fuite capacitive probable",
+      description: "Une tension faible et instable mesurée sur un conducteur inactif est souvent une tension induite, sans danger immédiat, mais à vérifier.",
+      probableCauses: [
+        { label: "Tension induite par un conducteur voisin sous tension", probability: 60 },
+        { label: "Fuite capacitive détectée par un multimètre à haute impédance", probability: 40 },
+      ],
+      checks: ["Confirmer la mesure avec un appareil adapté", "Écarter un défaut d'isolement réel avant de conclure"],
+      recommendation: "Ce phénomène est généralement sans danger, mais faites confirmer la mesure si un doute persiste.",
+      severity: "low",
+    },
+    {
+      id: "ta-r-defaut-isolement",
+      title: "Défaut d'isolement probable",
+      description: "Une tension proche de 230V est mesurée à un endroit qui ne devrait pas être sous tension.",
+      probableCauses: [
+        { label: "Contact accidentel entre un conducteur actif et l'élément mesuré", probability: 70 },
+        { label: "Défaut d'isolement sur un câble ou un appareil", probability: 30 },
+      ],
+      checks: ["Ne pas toucher l'élément concerné", "Couper le circuit suspecté", "Faire contrôler l'installation avant toute intervention"],
+      recommendation: "Ne touchez pas l'élément concerné et faites contrôler l'installation par un professionnel avant toute intervention.",
+      severity: "danger",
+    },
+    {
+      id: "ta-r-defaut-reseau-neutre",
+      title: "Défaut probable du réseau de distribution ou du neutre général",
+      description: "Une tension anormale touchant toute l'installation évoque un défaut en amont du tableau.",
+      probableCauses: [
+        { label: "Neutre coupé ou mal connecté en amont", probability: 50 },
+        { label: "Défaut du réseau de distribution", probability: 50 },
+      ],
+      checks: [
+        "Ne pas intervenir sur le raccordement principal soi-même",
+        "Contacter le gestionnaire de réseau ou un professionnel en urgence",
+      ],
+      recommendation:
+        "Faites contrôler en urgence : un neutre coupé en amont peut provoquer des surtensions dangereuses pour les appareils et les personnes.",
+      priorityZone: "Raccordement général et neutre",
+      severity: "danger",
+    },
+    {
+      id: "ta-r-connexion-locale",
+      title: "Connexion locale desserrée",
+      description: "La tension anormale ne touche qu'une partie de l'installation.",
+      probableCauses: [
+        { label: "Connexion desserrée localement, provoquant une chute ou variation de tension", probability: 70 },
+        { label: "Section de câble insuffisante pour la charge sur cette portion", probability: 30 },
+      ],
+      checks: ["Couper le disjoncteur avant toute intervention", "Contrôler les connexions du circuit concerné"],
+      recommendation: "Contrôlez les connexions du circuit concerné pour localiser la connexion en cause.",
+      priorityZone: "Circuit concerné",
+      severity: "medium",
+    },
+  ],
+};

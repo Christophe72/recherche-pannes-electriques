@@ -25,15 +25,13 @@ Ouvrir [http://localhost:3000](http://localhost:3000).
 
 ## Diagnostics disponibles
 
-Cinq arbres de diagnostic complets sont implémentés :
+Tous les symptômes listés sur la page d'accueil sont couverts par un arbre de diagnostic complet (19 scénarios au total). Certains symptômes équivalents (ex. « le disjoncteur éclairage déclenche » et « le disjoncteur du circuit prises déclenche ») pointent volontairement vers le même scénario générique plutôt que de dupliquer la logique.
 
-- Une prise ne fonctionne plus
-- Plusieurs prises ne fonctionnent plus
-- Une lampe ne fonctionne plus
-- Un disjoncteur déclenche
-- Le différentiel déclenche
-
-Les autres symptômes listés sur la page d'accueil apparaissent en « Bientôt disponible » : ils sont prévus dans la structure des catégories mais n'ont pas encore d'arbre de diagnostic associé.
+- **Éclairage** : une lampe, plusieurs lampes, éclairage qui clignote, interrupteur, télérupteur
+- **Prises** : une prise, plusieurs prises, prise intermittente, tension anormale
+- **Tableau électrique** : disjoncteur qui déclenche, différentiel qui déclenche, coupure complète de l'installation, circuit non alimenté
+- **Appareils** : appareil non alimenté (+ réutilisation des diagnostics disjoncteur/différentiel)
+- **Autres** : panne intermittente, odeur de brûlé, échauffement, bruit inhabituel, tension instable
 
 ## Architecture
 
@@ -55,6 +53,9 @@ data/
     eclairage.ts
     disjoncteur.ts
     differentiel.ts
+    tableau.ts
+    appareils.ts
+    autres.ts
     index.ts                    Registre de tous les scénarios
 
 lib/diagnostic/
